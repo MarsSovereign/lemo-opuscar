@@ -1,0 +1,22 @@
+{
+ "_what": "Qwen-Image 2.1 turbo text-to-image plates (8 steps, cfg 1, core nodes only). Prompt per the qwen-image-21 skill: English, one paragraph.",
+ "workflow": "workflows/qwen21_t2i_api.json",
+ "slots": {
+  "prompt": "4.prompt",
+  "negative": "4.negative_prompt",
+  "seed": "6.seed",
+  "steps": "6.steps",
+  "width": "5.width",
+  "height": "5.height"
+ },
+ "random": [
+  "seed"
+ ],
+ "defaults": {
+  "width": 1344,
+  "height": 768
+ },
+ "outputs": [
+  "8"
+ ]
+}

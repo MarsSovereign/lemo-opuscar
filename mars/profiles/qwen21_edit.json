@@ -1,0 +1,20 @@
+{
+ "_what": "Qwen-Image 2.1 turbo edit: one reference image + an instruction (keep the face, change scene/outfit). Output size follows the reference.",
+ "workflow": "workflows/qwen21_edit_api.json",
+ "slots": {
+  "prompt": "4.prompt",
+  "negative": "4.negative_prompt",
+  "seed": "6.seed",
+  "steps": "6.steps",
+  "image": "9.image"
+ },
+ "uploads": [
+  "image"
+ ],
+ "random": [
+  "seed"
+ ],
+ "outputs": [
+  "8"
+ ]
+}
