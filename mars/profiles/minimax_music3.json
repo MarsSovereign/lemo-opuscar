@@ -1,0 +1,22 @@
+{
+ "_what": "MiniMax Music3 score from a style caption (+ optional lyrics; leave lyrics empty for instrumental). Max 30 s per call is our tested length; fade the end (the model cuts hard). Convert with mars/media.py wav before mixing.",
+ "workflow": "workflows/minimax_music3_api.json",
+ "slots": {
+  "prompt": "4.caption",
+  "lyrics": "4.lyrics",
+  "duration": [
+   "4.max_duration",
+   "6.seconds"
+  ],
+  "seed": [
+   "4.seed",
+   "7.seed"
+  ]
+ },
+ "random": [
+  "seed"
+ ],
+ "outputs": [
+  "9"
+ ]
+}

@@ -42,7 +42,7 @@ def main() -> None:
         sys.exit(f'no index.html in {film}')
     cfg = {}
     if (film / 'film.json').is_file():
-        cfg = json.loads((film / 'film.json').read_text(encoding='utf-8'))
+        cfg = json.loads((film / 'film.json').read_text(encoding='utf-8-sig'))
     get = lambda k, d=None: getattr(a, k) if getattr(a, k) is not None else cfg.get(k, d)  # noqa: E731
     fps, workers, grain = str(get('fps', 24)), str(get('workers', 3)), str(get('grain', 2))
     size, q, name = get('size'), get('q'), get('name', film.name)

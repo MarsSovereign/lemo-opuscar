@@ -16,6 +16,7 @@ class FakeComfy:
         self.uploads: dict[str, bytes] = {}
         self.prompts: dict[str, dict] = {}
         self.fail_node = fail_node
+        self.models = {'UNETLoader': ['Qwen Image 2.1\\qwen_turbo.safetensors', 'Other\\b.safetensors', 'A\\dup.safetensors', 'B\\dup.safetensors']}
         outer = self
 
         class H(BaseHTTPRequestHandler):
@@ -47,6 +48,11 @@ class FakeComfy:
                     return self._send(200, {pid: {'outputs': {'9': {'images': [{'filename': f'{pid}.png', 'subfolder': '', 'type': 'output'}]},
                                                               '10': {'images': [{'filename': 'preview.png', 'subfolder': '', 'type': 'temp'}]}},
                                                   'status': {'status_str': 'success', 'completed': True}}})
+                m = re.fullmatch(r'/object_info/(\w+)', u.path)
+                if m:
+                    cls = m.group(1)
+                    names = outer.models.get(cls)
+                    return self._send(200, {cls: {'input': {'required': {'unet_name': [names, {}]}}}} if names else {})
                 if u.path == '/view':
                     q = urllib.parse.parse_qs(u.query)
                     pid = q['filename'][0].split('.')[0]

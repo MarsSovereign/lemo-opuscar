@@ -13,6 +13,7 @@ Mirrors: set PIP_INDEX_URL / UV_INDEX_URL (e.g. Huawei Cloud) and npm_config_reg
 from __future__ import annotations
 
 import hashlib
+import os
 import re
 import shutil
 import subprocess
@@ -109,6 +110,9 @@ def deps(tiers: list[str]) -> None:
             shutil.rmtree(LIB / '.venv')
             py = None
     uv = shutil.which('uv')
+    # uv reads UV_DEFAULT_INDEX / UV_INDEX_URL, not pip's variable: carry a pip mirror over
+    if os.environ.get('PIP_INDEX_URL') and not (os.environ.get('UV_DEFAULT_INDEX') or os.environ.get('UV_INDEX_URL')):
+        os.environ['UV_DEFAULT_INDEX'] = os.environ['PIP_INDEX_URL']
     if not py:
         if uv:
             sh([uv, 'venv', '--quiet', '--python', '3.12', '.venv'])

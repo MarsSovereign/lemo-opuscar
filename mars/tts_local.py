@@ -28,7 +28,7 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import config, utf8_console  # noqa: E402
+from common import config, use_venv, utf8_console  # noqa: E402
 
 SR = 24000
 
@@ -74,6 +74,7 @@ def trim(y):
 
 
 def main() -> None:
+    use_venv()
     utf8_console()
     cfg = config()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -86,7 +87,7 @@ def main() -> None:
     a = ap.parse_args()
 
     try:
-        lines = json.loads(Path(a.lines).read_text(encoding='utf-8'))
+        lines = json.loads(Path(a.lines).read_text(encoding='utf-8-sig'))
         assert isinstance(lines, list) and all('id' in L and L.get('text') for L in lines)
     except (OSError, json.JSONDecodeError, AssertionError) as e:
         sys.exit(f'tts_local.py: {a.lines} must be a JSON list of {{"id", "text", …}} ({e})')

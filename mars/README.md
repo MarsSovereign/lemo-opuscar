@@ -34,7 +34,7 @@
    ```bat
    python mars\setup.py deps voice music
    ```
-   镜像：先设 `PIP_INDEX_URL`（华为云）、`npm_config_registry`。
+   镜像：先设 `PIP_INDEX_URL`（清华或华为云；用 uv 装时会自动带给 uv）、`npm_config_registry`。
 4. 复制 `mars\config.example.json` 为 `mars\config.json`，按这台机器改（这个文件不进 git）：
 
    | 键 | 默认 | 说明 |
@@ -42,7 +42,7 @@
    | `tts_url` | `http://127.0.0.1:9880` | OpenMontage 的本地配音服务 |
    | `tts_voice` | 空 | 默认音色名（服务 `LOCAL_TTS_VOICES_DIR` 里的文件名） |
    | `comfy_url` | `http://127.0.0.1:8189` | 我们的 ComfyUI（8188 是 Mars 自己的） |
-   | `whisper_model` | 空 | 本地 faster-whisper 模型文件夹（`H:\win-ai\whisper` 下 large-v3-turbo 的实际路径） |
+   | `whisper_model` | 空 | 本地 faster-whisper 模型文件夹（Mars PC：`H:\win-ai\whisper\models\large-v3-turbo`） |
    | `whisper_python` | 空 | 已装 faster-whisper 的解释器；空 = 库的 `.venv` |
    | `openmontage_dir` | 空 | `H:\win-ai\OpenMontage` |
 
@@ -88,15 +88,22 @@ python mars\comfy.py run mars\profiles\qwen21_t2i.json --out films\x\plates --na
 - 参考图、参考音频会自动上传到 ComfyUI 的 input 文件夹。
 - 每次输出旁边都写一个 `<name>.json`，记下用过的参数和种子，可以复现。
 
-**profile 怎么做**（每个工作流做一次）：
-1. 在 ComfyUI 里"导出 (API)"。
-2. 运行 `python mars\comfy.py slots 那个文件`。
-3. 照它给的建议，把 `mars/profiles/*.example.json` 里的 `<id>` 换成真实节点编号。
-4. 存成同名、不带 `.example` 的文件。
+- 模型文件只写文件名也行：本机 ComfyUI 把它放在哪个子文件夹（如 `Qwen Image 2.1\`），`comfy.py` 会自己对上。
 
-这些文件可以提交，云端就能看到真实的节点编号。
+已有 profile（2026-12-01 在 PC 的 8189 上实测，API 版工作流在 `mars/profiles/workflows/`，只用 ComfyUI 核心节点）：
 
-已有模板：`qwen21_t2i`、`qwen21_edit`、`minimax_music3`、`h3_i2v`。
+| profile | 做什么 | 主要可设项 | 3070 实测 |
+|---|---|---|---|
+| `qwen21_t2i` | Qwen-Image 2.1 Turbo 文生图（8 步，cfg 1） | `prompt` `negative` `seed` `width` `height`（默认 1344×768）`steps` | 1344×768 约 12 秒 |
+| `qwen21_edit` | Qwen-Image 2.1 Turbo 改图（一张参考图 + 指令，输出尺寸跟参考图） | `image` `prompt` `seed` | 约 14 秒 |
+| `minimax_music3` | MiniMax Music3 配乐（歌词留空 = 纯音乐） | `prompt` `lyrics` `duration`（秒，同时改编码器和空 latent）`seed` | 8 秒约 16 秒 |
+| `h3_i2v` | MiniMax H3 图生视频带声（FL2VA w4a8 + 4 步 turbo LoRA） | `image` `prompt` `width` `height`（默认 480×608）`length`（= 24×秒 + 1，默认 121 = 5 秒）`seed` | 640×352、3 秒约 28 秒 |
+
+**新做一个 profile**（每个工作流做一次）：
+1. 在 ComfyUI 里"导出 (API)"，存进 `mars/profiles/workflows/`。
+2. 运行 `python mars\comfy.py slots 那个文件`，照建议写 `mars/profiles/<名字>.json`（格式照上面几个）。
+
+这些文件提交进 git，云端也能看到真实的节点编号。
 
 ### `gen_images.py`：一次出整片的画面素材
 ```bat

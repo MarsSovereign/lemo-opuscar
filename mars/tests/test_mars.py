@@ -65,6 +65,17 @@ class ComfyTests(unittest.TestCase):
             sent = json.loads(f.read_text(encoding='utf-8'))
             self.assertEqual((sent['3']['inputs']['seed'], sent['3']['inputs']['steps']), (42, 4))
 
+    def test_model_subfolders_and_bom(self):
+        wf = dict(WF, **{'1': {'class_type': 'UNETLoader', 'inputs': {'unet_name': 'qwen_turbo.safetensors'}},
+                         '2': {'class_type': 'UNETLoader', 'inputs': {'unet_name': 'dup.safetensors'}}})
+        (self.tmp / 'wf_api.json').write_text(json.dumps(wf), encoding='utf-8-sig')       # Notepad saves with a BOM
+        self.profile.write_text(self.profile.read_text(encoding='utf-8'), encoding='utf-8-sig')
+        with FakeComfy() as fc:
+            f, = comfy.run(self.profile, self.tmp / 'out', 's03', {'prompt': 'a', 'seed': 1}, url=fc.url)
+            sent = json.loads(f.read_text(encoding='utf-8'))
+            self.assertEqual(sent['1']['inputs']['unet_name'], 'Qwen Image 2.1\\qwen_turbo.safetensors')   # found in its sub-folder
+            self.assertEqual(sent['2']['inputs']['unet_name'], 'dup.safetensors')      # ambiguous: left for ComfyUI to report
+
     def test_errors(self):
         with FakeComfy(fail_node='3') as fc:
             with self.assertRaisesRegex(comfy.ComfyError, 'CUDA out of memory'):

@@ -1,0 +1,26 @@
+{
+ "_what": "MiniMax H3 image-to-video (FL2VA w4a8 + 4-step turbo LoRA, with audio). length = 24*seconds+1 (5 s = 121, our default segment). 480p-class sizes on the 3070. Extract with mars/media.py frames before a page uses it.",
+ "workflow": "workflows/h3_i2v_api.json",
+ "slots": {
+  "prompt": "i2v.prompt",
+  "image": "img.image",
+  "seed": "noise.noise_seed",
+  "length": "i2v.length",
+  "width": "i2v.width",
+  "height": "i2v.height"
+ },
+ "uploads": [
+  "image"
+ ],
+ "random": [
+  "seed"
+ ],
+ "defaults": {
+  "width": 480,
+  "height": 608,
+  "length": 121
+ },
+ "outputs": [
+  "save"
+ ]
+}

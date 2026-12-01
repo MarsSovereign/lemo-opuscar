@@ -3,7 +3,7 @@
   "tts_url": "http://127.0.0.1:9880",
   "tts_voice": "",
   "comfy_url": "http://127.0.0.1:8189",
-  "whisper_model": "H:\\win-ai\\whisper\\models\\faster-whisper-large-v3-turbo",
+  "whisper_model": "H:\\win-ai\\whisper\\models\\large-v3-turbo",
   "whisper_python": "",
   "openmontage_dir": "H:\\win-ai\\OpenMontage",
   "ffmpeg": "ffmpeg",

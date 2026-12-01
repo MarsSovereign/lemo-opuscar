@@ -35,7 +35,7 @@ def main() -> None:
     ap.add_argument('--no-sheet', action='store_true')
     a = ap.parse_args()
 
-    shots = json.loads(a.shots.read_text(encoding='utf-8'))
+    shots = json.loads(a.shots.read_text(encoding='utf-8-sig'))
     if isinstance(shots, dict):
         shots = shots.get('shots', [])
     ids = [s.get('id') for s in shots]
@@ -51,7 +51,7 @@ def main() -> None:
         sid = s['id']
         vals = {**common, **{k: v for k, v in s.items() if k != 'id'}}
         meta_f = a.out / f'{sid}.json'
-        old = json.loads(meta_f.read_text(encoding='utf-8')) if meta_f.exists() else None
+        old = json.loads(meta_f.read_text(encoding='utf-8-sig')) if meta_f.exists() else None
         outs = [a.out / f for f in (old or {}).get('files', [])]
         if 'seed' not in vals and old and sid not in reseed:
             vals['seed'] = old['values'].get('seed')        # keep the seed a shot was made with

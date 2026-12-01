@@ -43,7 +43,7 @@ def config() -> dict:
     f = MARS / 'config.json'
     if f.is_file():
         try:
-            cfg.update({k: v for k, v in json.loads(f.read_text(encoding='utf-8')).items() if not k.startswith('_')})
+            cfg.update({k: v for k, v in json.loads(f.read_text(encoding='utf-8-sig')).items() if not k.startswith('_')})
         except json.JSONDecodeError as e:
             sys.exit(f'mars/config.json is not valid JSON: {e}')
     for k, var in ENV.items():
@@ -61,6 +61,14 @@ def venv_python() -> Path | None:
 def python() -> str:
     p = venv_python()
     return str(p) if p else sys.executable
+
+
+def use_venv() -> None:
+    """For scripts that need the .venv's packages (numpy, soundfile): when started with another Python, run again with
+    the library's own, so `python mars/x.py` works from any shell."""
+    p = venv_python()
+    if p and Path(sys.executable).resolve() != p.resolve() and not os.environ.get('LEMO_NO_REEXEC'):
+        sys.exit(subprocess.call([str(p), *sys.argv], env=child_env(LEMO_NO_REEXEC='1')))
 
 
 def child_env(**extra: str) -> dict:

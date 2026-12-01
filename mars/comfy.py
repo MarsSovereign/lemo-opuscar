@@ -36,6 +36,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import config, utf8_console  # noqa: E402
 
 
+MODEL_EXTS = ('.safetensors', '.gguf', '.ckpt', '.pt', '.pth', '.bin', '.onnx', '.sft')
+
+
 class ComfyError(Exception):
     pass
 
@@ -74,6 +77,29 @@ class Comfy:
         r = json.loads(self._req('/upload/image', b''.join(parts), {'Content-Type': f'multipart/form-data; boundary={boundary}'},
                                  timeout=600).decode('utf-8'))
         return f"{r['subfolder']}/{r['name']}" if r.get('subfolder') else r['name']
+
+    def resolve_models(self, workflow: dict) -> None:
+        """Model files named by bare file name are matched to the sub-folder this ComfyUI keeps them in
+        (e.g. "x.safetensors" → "Qwen Image 2.1\\x.safetensors"), so one workflow runs on machines that sort models differently."""
+        info: dict[str, dict] = {}
+        for node in workflow.values():
+            for k, v in node.get('inputs', {}).items():
+                if not isinstance(v, str) or not v.lower().endswith(MODEL_EXTS):
+                    continue
+                cls = node['class_type']
+                if cls not in info:
+                    try:
+                        info[cls] = self.get_json(f'/object_info/{urllib.parse.quote(cls)}').get(cls, {})
+                    except (ComfyError, urllib.error.URLError):
+                        info[cls] = {}
+                spec = {**info[cls].get('input', {}).get('required', {}), **info[cls].get('input', {}).get('optional', {})}.get(k)
+                choices = spec[0] if spec and isinstance(spec[0], list) else None
+                if not choices or v in choices:
+                    continue
+                base = v.replace('\\', '/').rsplit('/', 1)[-1]
+                hits = [c for c in choices if isinstance(c, str) and c.replace('\\', '/').rsplit('/', 1)[-1] == base]
+                if len(hits) == 1:
+                    node['inputs'][k] = hits[0]
 
     def submit(self, workflow: dict) -> str:
         body = json.dumps({'prompt': workflow, 'client_id': self.client_id}, ensure_ascii=False).encode('utf-8')
@@ -141,7 +167,7 @@ def explain(body: str) -> str:
 
 
 def load_workflow(path: Path) -> dict:
-    wf = json.loads(path.read_text(encoding='utf-8'))
+    wf = json.loads(path.read_text(encoding='utf-8-sig'))
     if isinstance(wf, dict) and 'nodes' in wf and 'links' in wf:
         raise ComfyError(f'{path.name} is the UI save format. In ComfyUI use Workflow → Export (API) and use that file.')
     if not isinstance(wf, dict) or not all(isinstance(v, dict) and 'class_type' in v for v in wf.values()):
@@ -151,7 +177,7 @@ def load_workflow(path: Path) -> dict:
 
 def load_profile(path: Path) -> tuple[dict, dict]:
     """Returns (workflow, profile). A bare workflow gets an empty profile."""
-    d = json.loads(path.read_text(encoding='utf-8'))
+    d = json.loads(path.read_text(encoding='utf-8-sig'))
     if 'workflow' in d and 'slots' in d:
         wp = Path(d['workflow'])
         if not wp.is_absolute():
@@ -215,6 +241,7 @@ def run(profile: Path, out_dir: Path, name: str, values: dict | None = None, pat
     comfy = Comfy(url)
     wf, prof = load_profile(profile)
     used = fill(comfy, wf, prof, values or {}, patches or {})
+    comfy.resolve_models(wf)
     t0 = time.time()
     pid = comfy.submit(wf)
     entry = comfy.wait(pid, timeout)
